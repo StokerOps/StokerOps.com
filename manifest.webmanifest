@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "HarborCheck Marina Operations",
+  "short_name": "HarborCheck",
+  "description": "Offline-ready dock checks and rental condition logs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f7",
+  "theme_color": "#073b4c",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

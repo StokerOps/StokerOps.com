@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#073b4c">
+  <meta name="description" content="Offline-ready dock inspections and rental condition logs for marinas.">
+  <title>HarborCheck | Marina operations</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="HarborCheck home"><span class="brand-mark">H</span><span>Harbor<span class="brand-light">Check</span></span></a>
+    <div class="topbar-right"><span id="connection-status" class="connection"><i></i><span>Checking connection</span></span><button id="install-button" class="button button-small button-outline" hidden>Install app</button></div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" aria-label="Main navigation">
+      <p class="eyebrow">MARINA WORKSPACE</p>
+      <button class="nav-link active" data-view="home"><span>▦</span> Overview</button>
+      <button class="nav-link" data-view="new-check"><span>＋</span> New dock check</button>
+      <button class="nav-link" data-view="records"><span>▤</span> Saved records <b id="record-count" class="nav-count">0</b></button>
+      <div class="sidebar-note"><span class="note-icon">⌁</span><p><strong>Offline-ready</strong><br>Your draft records are stored on this device.</p></div>
+      <div class="sidebar-foot">EARLY ACCESS · PROTOTYPE</div>
+    </aside>
+
+    <section class="content">
+      <div id="offline-notice" class="offline-notice" role="status" hidden><strong>You’re offline.</strong> New checks stay on this device. Urgent safety issues? Call the marina office using its backup number.</div>
+      <div id="view-home" class="view">
+        <div class="page-heading"><div><p class="eyebrow">DOCK OPERATIONS</p><h1>Good day, dock team</h1><p class="muted">Keep your checks and rental condition notes in one place.</p></div><button class="button button-primary" data-go="new-check"><span>＋</span> Start a dock check</button></div>
+        <div class="status-grid">
+          <article class="card weather-card"><div class="card-top"><div><p class="eyebrow">WEATHER & SAFETY</p><h2>Local conditions</h2></div><span class="weather-icon">☀</span></div><div class="weather-placeholder"><span class="status-dot muted-dot"></span><div><strong>Weather service not connected</strong><p>Live conditions and severe-weather alerts will appear here after setup.</p></div></div><div class="card-foot">Always follow your marina’s official weather and safety procedures.</div></article>
+          <article class="card alert-card"><div class="card-top"><div><p class="eyebrow">OFFICE MESSAGES</p><h2>Report an issue</h2></div><span class="alert-icon">!</span></div><p class="muted">Record a maintenance or safety issue for management. Online text and email delivery will be enabled when office contacts are configured.</p><button class="button button-secondary" data-go="new-check" data-focus-issue="true">＋ Add an issue to a check</button></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">TODAY</p><h2>Recent activity</h2></div><button class="text-button" data-view="records">View saved records →</button></div>
+        <div id="recent-records" class="record-list"></div>
+        <div id="empty-home" class="empty-state"><span class="empty-icon">⚓</span><h3>Your dock log starts here</h3><p>Create your first check to record an inspection or rental handoff.</p><button class="button button-primary" data-go="new-check">Start a dock check</button></div>
+      </div>
+
+      <div id="view-new-check" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">DOCK OPERATIONS</p><h1>New dock check</h1><p class="muted">Your entry is saved on this device when you submit it.</p></div></div>
+        <form id="inspection-form" class="form-card">
+          <div class="form-section"><p class="eyebrow">CHECK DETAILS</p><div class="form-grid">
+            <label>Check type<select name="checkType"><option>Daily dock check</option><option>Safety inspection</option><option>Before rental</option><option>After return</option><option>Equipment check</option></select></label>
+            <label>Boat or equipment<input name="asset" required maxlength="100" placeholder="e.g. Boat 12 or Kayak 4"></label>
+            <label>Dock hand<input name="staff" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
+            <label>Rental or reference (optional)<input name="reference" maxlength="80" placeholder="Rental number or initials"></label>
+          </div></div>
+          <div class="form-section"><p class="eyebrow">INSPECTION CHECKLIST</p><p class="muted small">Check each item you have inspected. Add details below for anything that needs attention.</p><div class="checklist">
+            <label class="check-row"><input type="checkbox" name="checklist" value="Hull / exterior"><span>Hull / exterior condition</span></label>
+            <label class="check-row"><input type="checkbox" name="checklist" value="Safety equipment"><span>Required safety equipment present</span></label>
+            <label class="check-row"><input type="checkbox" name="checklist" value="Engine / controls"><span>Engine and controls</span></label>
+            <label class="check-row"><input type="checkbox" name="checklist" value="Dock / mooring"><span>Dock, lines, and mooring area</span></label>
+            <label class="check-row"><input type="checkbox" name="checklist" value="Cleanliness"><span>Cleanliness and readiness</span></label>
+          </div></div>
+          <div class="form-section"><p class="eyebrow">PHOTOS & NOTES</p><label class="upload-box"><span class="upload-icon">＋</span><strong>Add condition photos</strong><span class="muted small">Take or choose up to 5 photos · saved with this record</span><input id="photo-input" type="file" accept="image/*" capture="environment" multiple></label><div id="photo-preview" class="photo-preview"></div>
+            <label class="notes-label">Notes, damage, or issue details<textarea name="notes" rows="4" maxlength="2000" placeholder="Describe the condition or issue. Include where it is and what needs attention."></textarea></label>
+          </div>
+          <div class="form-section issue-section"><label class="check-row issue-toggle"><input id="issue-toggle" type="checkbox" name="hasIssue"><span><strong>Flag an issue for management</strong><small>Issues are stored on this device in this prototype; automatic text/email delivery is not yet connected.</small></span></label><div id="urgent-guidance" class="urgent-guidance" hidden><strong>Urgent safety issue?</strong> Do not rely on this app to notify management. Call the marina office or use your marina’s emergency procedure, especially if you’re offline.</div></div>
+          <div class="form-actions"><button type="button" class="button button-outline" data-view="home">Cancel</button><button type="submit" class="button button-primary">Save check on this device</button></div>
+          <p class="privacy-note">Prototype: records and photos remain in this browser on this device. They are not yet uploaded to a marina account or shared with the office.</p>
+        </form>
+      </div>
+
+      <div id="view-records" class="view" hidden><div class="page-heading"><div><p class="eyebrow">DOCK OPERATIONS</p><h1>Saved records</h1><p class="muted">Records currently stored in this browser on this device.</p></div><button class="button button-primary" data-go="new-check">＋ New dock check</button></div><div id="all-records" class="record-list"></div><div id="empty-records" class="empty-state"><span class="empty-icon">▤</span><h3>No saved records yet</h3><p>Completed dock checks will show up here.</p><button class="button button-primary" data-go="new-check">Start a dock check</button></div></div>
+      <footer class="app-footer">HarborCheck prototype <span>·</span> Not for emergency communications</footer>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
